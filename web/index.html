@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기부 투명성 — 샘플 데모</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6}
+.card{border:1px solid #ccc;border-radius:12px;padding:1rem 1.25rem;margin:1rem 0}
+.bar{height:14px;border-radius:7px;background:#eee;overflow:hidden;display:flex}
+.bar div{height:100%}
+.notice{background:#fff3cd;border:1px solid #e6c87a;border-radius:8px;padding:.75rem 1rem}
+small{color:#555}
+</style>
+</head>
+<body>
+<h1>기부 투명성 프로젝트</h1>
+<p>기부하기 전에, 그 단체가 얼마나 투명하고 내 기부금이 어디로 가는지 확인하세요.</p>
+<p class="notice">⚠️ 아래는 <strong>가상의 샘플 단체</strong>입니다. 실제 단체의 평가가 아닙니다.</p>
+<div id="orgs"></div>
+<script>
+const WEIGHTS={disclosure:.25,program_ratio:.20,audit:.15,governance:.15,traceability:.15,outcomes:.10};
+const LABELS={disclosure:"재무 공시",program_ratio:"사업비 비율",audit:"감사",governance:"거버넌스",traceability:"사용처 추적",outcomes:"성과 보고"};
+const ORGS=[
+ {name:"샘플복지재단 (가상)",year:2025,areas:{disclosure:100,program_ratio:88,audit:100,governance:75,traceability:100,outcomes:100},flow:[82,10,8]},
+ {name:"예시교육모금회 (가상)",year:2025,areas:{disclosure:60,program_ratio:72,audit:70,governance:50,traceability:70,outcomes:50},flow:[68,20,12]},
+ {name:"미확인단체 (가상)",year:null,areas:{disclosure:null,program_ratio:null,audit:null,governance:25,traceability:null,outcomes:0},flow:null}
+];
+const ratioScore=p=>p>=85?100:p>=80?75:p>=65?50:p>=40?25:0;
+for(const o of ORGS){
+  let total=0,cov=0,rows="";
+  for(const k in WEIGHTS){
+    const v=o.areas[k];
+    if(v==null){rows+=`<div>${LABELS[k]}: 미확인</div>`;continue;}
+    const s=k==="program_ratio"?ratioScore(v):v;
+    total+=s*WEIGHTS[k];cov+=WEIGHTS[k];
+    rows+=`<div>${LABELS[k]}: ${s}점</div>`;
+  }
+  const overall=cov>=0.5?(total/cov).toFixed(1):"—";
+  const flow=o.flow?`<p>기부금 100원 중 사업 ${o.flow[0]}원 · 관리 ${o.flow[1]}원 · 모금 ${o.flow[2]}원</p>
+    <div class="bar"><div style="width:${o.flow[0]}%;background:#2e7d32"></div><div style="width:${o.flow[1]}%;background:#f9a825"></div><div style="width:${o.flow[2]}%;background:#c62828"></div></div>`:"";
+  document.getElementById("orgs").innerHTML+=`<div class="card"><h2>${o.name}</h2>
+    <p><strong>총점 ${overall}</strong> <small>(커버리지 ${Math.round(cov*100)}%, 기준연도 ${o.year??"미확인"})</small></p>
+    ${rows}${flow}
+    <small>공개 정보 부족은 부정행위의 증거가 아닙니다. 모든 점수는 출처 링크와 함께 표시됩니다(실데이터 연동 시).</small></div>`;
+}
+</script>
+</body>
+</html>
